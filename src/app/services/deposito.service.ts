@@ -33,13 +33,13 @@ export interface VerificarLinea {
 @Injectable({ providedIn: 'root' })
 export class DepositoService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/pedidos`; // ajustá si tu controller tiene otro prefijo
+  private readonly url = `${environment.apiUrl}/pedidos`;
 
   actual() {
     return this.http.get<PedidoDeposito | null>(`${this.url}/deposito/actual`);
   }
   cola() {
-    return this.http.get<PedidoDeposito[]>(this.url, { params: { vista: 'deposito' } }); // mismo parámetro que usa tu pantalla de pedidos
+    return this.http.get<PedidoDeposito[]>(this.url, { params: { vista: 'deposito' } });
   }
   tomar(id: number) {
     return this.http.post<PedidoDeposito>(`${this.url}/${id}/tomar`, {});

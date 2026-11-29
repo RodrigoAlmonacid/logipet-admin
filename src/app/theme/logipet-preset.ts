@@ -3,14 +3,10 @@ import Aura from '@primeuix/themes/aura';
 
 /**
  * Paleta de marca de LogiPet.
- *
  * Tomamos el azul marino del isotipo como color "primary": es el que va
  * a aparecer en el header, la sidebar y los botones principales. El rosa
  * del logo queda fuera de la paleta funcional a propósito -- esta es una
  * app de gestión con tablas y listados, no tiene sentido un primary rosa.
- * Si en algún momento se necesita ese rosa como acento puntual (por ej.
- * un detalle del logo o un badge chico), se puede usar el hex directo
- * (#ff6fa5 aprox.) sin agregarlo acá.
  */
 export const LogipetPreset = definePreset(Aura, {
   semantic: {

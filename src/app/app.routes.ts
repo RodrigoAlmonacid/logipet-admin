@@ -37,7 +37,7 @@ export const routes: Routes = [
   {
     path: '',
     component: PrivateLayoutComponent,
-    canActivate: [authGuard], //protejo login
+    canActivate: [authGuard],
     children: [
       {
         path: 'dashboard',
@@ -46,37 +46,37 @@ export const routes: Routes = [
       {
         path: 'empleados',
         loadComponent: () => import('./view/empleados/empleados.component').then(m => m.EmpleadosComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.EMPLEADO_VIEW] }
       },
       {
         path: 'clientes',
         loadComponent: () => import('./view/clientes/clientes.component').then(m => m.ClientesComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.CLIENTE_VIEW] }
       },
       {
         path: 'articulos',
         loadComponent: () => import('./view/articulos/articulos.component').then(m => m.ArticulosComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.ARTICULO_VIEW] }
       },
       {
         path: 'marcas',
         loadComponent: () => import('./view/marca/marcas.component').then(m => m.MarcasComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.MARCA_VIEW] }
       },
       {
         path: 'roles',
         loadComponent: () => import('./view/roles/roles.component').then(m => m.RolesComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.ROL_MANAGE] }
       },
       {
         path: 'pedidos',
         loadComponent: () => import('./view/pedido/pedidos.component').then(m => m.PedidosComponent),
-        canActivate: [permissionGuard], // protejo con roles
+        canActivate: [permissionGuard],
         data: { permissions: PEDIDOS_ACCESO }
       },
       {
@@ -100,20 +100,29 @@ export const routes: Routes = [
       {
         path: 'deposito',
         loadComponent: () => import('./view/deposito/deposito.component').then((m) => m.DepositoComponent),
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.PEDIDO_PREPARE] },
       },
       {
         path: 'camiones',
         loadComponent: () => import('./view/camiones/camiones.component').then((m) => m.CamionesComponent),
+        canActivate: [permissionGuard],
         data: { permissions: [PERMISOS.CAMION_VIEW] },
       },
       {
         path: 'reabastecimiento',
         loadComponent: () => import('./view/reabastecimiento/reabastecimiento.component').then((m) => m.ReabastecimientoComponent),
-        data: { permissions: [PERMISOS.STOCK_VIEW]},
+        canActivate: [permissionGuard],
+        data: { permissions: [PERMISOS.STOCK_VIEW] },
+      },
+      {
+        path: 'proyecciones',
+        loadComponent: () => import('./view/proyecciones/proyecciones.component').then((m) => m.ProyeccionesComponent),
+        canActivate: [permissionGuard],
+        data: { permissions: [PERMISOS.PROYECCION_VIEW] },
       },
     ],
   },
 
-  { path: '**', redirectTo: 'dashboard' }, // Ruta comodín
+  { path: '**', redirectTo: 'dashboard' },
 ];

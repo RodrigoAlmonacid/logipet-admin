@@ -21,11 +21,9 @@ import {
   mensajeError, pasoDelPlan,
 } from '../../helpers/plan-ruta-ui';
 
-// ============================================================
 // Detalle del plan — guía al usuario paso a paso:
 //   1 Crear (hecho) → 2 Optimizar → 3 Asignar equipo (chofer + ayudante por camión) y despachar → 4 En reparto
 // Cada estado muestra UNA acción principal y un texto que explica qué sigue.
-// ============================================================
 
 interface Opcion { value: number; label: string; disabled: boolean }
 
@@ -152,9 +150,7 @@ export class PlanRutaDetalleComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ------------------------------------------------------------
   // Paso 2: optimizar
-  // ------------------------------------------------------------
 
   protected optimizar(): void {
     const plan = this.plan();
@@ -197,9 +193,7 @@ export class PlanRutaDetalleComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ------------------------------------------------------------
   // Paso 3: equipo por camión y despacho
-  // ------------------------------------------------------------
 
   protected opcionesChofer(envioId: number): Opcion[] {
     return this.opciones(envioId, 'chofer');
@@ -277,9 +271,7 @@ export class PlanRutaDetalleComponent implements OnInit, OnDestroy {
     return envio.pedidos.reduce((s, p) => s + (p.pesoGramos ?? 0), 0);
   }
 
-  // ------------------------------------------------------------
   // Leaflet
-  // ------------------------------------------------------------
 
   private initMap(el: HTMLDivElement): void {
     this.map = L.map(el).setView([-38.9517, -68.0626], 13); // Neuquén

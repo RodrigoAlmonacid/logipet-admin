@@ -38,6 +38,7 @@ import { TabsModule } from 'primeng/tabs';
 import { TooltipModule } from 'primeng/tooltip';
 import { Comercio } from '../../services/comercio.service';
 import { ComercioDialogComponent } from '../../shared/components/comercio-campos/comercio-dialog.component';
+import { descargarArchivo } from '../../helpers/descargar';
 
 
 function stockValidator(getArticulos: () => Articulo[]): ValidatorFn {
@@ -209,8 +210,16 @@ export class PedidosComponent implements OnInit {
     if (arma || this.permisoPedido.canConfirm()) this.cargarArticulos();
   }
 
+  // Algunas vistas (finalizados) traen solo un resumen por fila: el detalle completo se pide al abrirlo.
   protected verDetalle(pedido: Pedido): void {
-    this.viendo.set(pedido);
+    if (pedido.lineas) {
+      this.viendo.set(pedido);
+      return;
+    }
+    this.pedidoService.findOne(pedido.id).subscribe({
+      next: (completo) => this.viendo.set(completo),
+      error: (err) => this.showError(err),
+    });
   }
 
   protected cambiarVista(v: string | number | undefined): void {
@@ -486,14 +495,7 @@ export class PedidosComponent implements OnInit {
 
   protected exportar(pedido: Pedido): void {
     this.pedidoService.exportarPresupuesto(pedido.id).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `presupuesto-${pedido.cliente.apellido}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-      },
+      next: (blob) => descargarArchivo(blob, `presupuesto-${pedido.cliente.apellido}.pdf`),
       error: (err) => this.showError(err),
     });
   }

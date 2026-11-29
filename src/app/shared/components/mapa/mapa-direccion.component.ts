@@ -57,7 +57,7 @@ export class MapaDireccionComponent {
     abrir(datosPrevios?: DireccionSeleccionada): void {
         this.visible.set(true);
         this.resultados.set([]);
-        this.marker = undefined; // Resetear el marcador previo
+        this.marker = undefined;
 
         if (datosPrevios?.latitud && datosPrevios?.longitud) {
             this.direccionElegida.set(datosPrevios.direccion);
@@ -81,7 +81,7 @@ export class MapaDireccionComponent {
 
         const startLat = this.lat !== 0 ? this.lat : -38.9516;
         const startLon = this.lon !== 0 ? this.lon : -68.0591;
-        const startZoom = this.lat !== 0 ? 16 : 13;
+        const startZoom = this.lat !== 0 ? 15 : 13;
 
         this.map = L.map(this.mapContainer.nativeElement).setView([startLat, startLon], startZoom);
 
@@ -107,7 +107,6 @@ export class MapaDireccionComponent {
             return;
         }
         this.buscando.set(true);
-        console.log('FRONT Pide a backend:', `${environment.apiUrl}/geocodificacion/buscar?q=${this.busqueda}`);  // mensajes para mostrar salidas en Framework e interoperabilidad
 
         this.http
             .get<ResultadoNominatim[]>(`${environment.apiUrl}/geocodificacion/buscar`, {
@@ -115,7 +114,6 @@ export class MapaDireccionComponent {
             })
             .subscribe({
                 next: (res) => {
-                    console.log('FRONT Recibe de backend (Buscar):', res);  // mensajes para mostrar salidas en Framework e interoperabilidad
                     this.resultados.set(res);
                     this.buscando.set(false);
                 },
@@ -127,9 +125,9 @@ export class MapaDireccionComponent {
         const lat = parseFloat(r.lat);
         const lon = parseFloat(r.lon);
         this.direccionElegida.set(r.display_name);
-        this.busqueda = r.display_name; // Sincroniza el input
+        this.busqueda = r.display_name;
         this.colocarPin(lat, lon);
-        this.map?.setView([lat, lon], 16);
+        this.map?.setView([lat, lon], 15);
     }
 
     private colocarPin(lat: number, lon: number): void {
@@ -145,22 +143,20 @@ export class MapaDireccionComponent {
                 const pos = this.marker!.getLatLng();
                 this.lat = pos.lat;
                 this.lon = pos.lng;
-                this.buscarDireccionInversa(pos.lat, pos.lng); // Actualiza el nombre al soltar el pin
+                this.buscarDireccionInversa(pos.lat, pos.lng);
             });
         }
     }
 
     private buscarDireccionInversa(lat: number, lon: number): void {
-        console.log('FRONT Pide a backend:', `${environment.apiUrl}/geocodificacion/inversa?lat=${lat}&lon=${lon}`);  // mensajes para mostrar salidas en Framework e interoperabilidad
         this.http
             .get<ResultadoNominatim>(`${environment.apiUrl}/geocodificacion/inversa`, {
                 params: { lat: lat.toString(), lon: lon.toString() },
             })
             .subscribe({
                 next: (res) => {
-                    console.log('FRONT Recibe de backend (Inversa):', res);  // mensajes para mostrar salidas en Framework e interoperabilidad
                     this.direccionElegida.set(res.display_name);
-                    this.busqueda = res.display_name; // Actualiza el input visualmente
+                    this.busqueda = res.display_name;
                 }
             });
     }

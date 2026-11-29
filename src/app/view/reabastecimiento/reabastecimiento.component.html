@@ -1,51 +1,200 @@
 <p-toast />
 
-<h2 class="m-0 mb-4">Reabastecimiento</h2>
+<div class="mb-4">
+  <h2 class="m-0">Reabastecimiento</h2>
+  @if (resumen(); as r) {
+  <small class="text-color-secondary">
+    Pronóstico de demanda por artículo · entrega del proveedor {{ r.parametros.leadSemanas }} sem. · cada compra cubre
+    {{ r.parametros.cicloSemanas }} sem. · nivel de servicio {{ r.parametros.nivelServicio * 100 }} %
+  </small>
+  }
+</div>
 
 @if (resumen(); as r) {
-@if (puedeAnalizar()) {
-<p-card header="Análisis inteligente" styleClass="mb-3">
-  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3">
-    <span class="text-color-secondary text-sm">
-      Prioriza los artículos más críticos y explica el motivo de cada uno.
-    </span>
-    <p-button label="Analizar stock" icon="pi pi-sparkles" [loading]="analizando()" (onClick)="analizar()" />
-  </div>
+@let c = r.compra;
 
-  @if (analisis(); as a) {
-  <div class="mt-3">
-    <div class="flex align-items-center gap-2 mb-2">
-      <p-tag [value]="a.origen === 'ia' ? 'Generado con IA' : 'Análisis estadístico'"
-        [severity]="a.origen === 'ia' ? 'info' : 'secondary'" />
+<!-- Indicadores -->
+<div class="grid mb-2">
+  <div class="col-6 lg:col-3">
+    <div class="surface-card border-round-lg shadow-1 p-3 h-full border-left-3 border-red-500">
+      <div class="text-color-secondary text-sm">Críticos</div>
+      <div class="text-3xl font-bold text-red-500">{{ conteo().criticos }}</div>
+      <small class="text-color-secondary">se agotan antes de que llegue la compra</small>
     </div>
-    <p class="m-0 mb-3">{{ a.resumen }}</p>
-    <p-table [value]="a.prioridades" styleClass="p-datatable-sm">
-      <ng-template #body let-p>
-        <tr>
-          <td style="width: 6rem"><p-tag [value]="p.prioridad" [severity]="severidadPrioridad(p.prioridad)" /></td>
-          <td>
-            <div class="font-semibold">{{ p.nombre }}</div>
-            <div class="text-color-secondary text-sm">{{ p.motivo }}</div>
-          </td>
-          <td class="text-sm">{{ p.sugerencia }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
   </div>
-  }
-</p-card>
-}
+  <div class="col-6 lg:col-3">
+    <div class="surface-card border-round-lg shadow-1 p-3 h-full border-left-3 border-orange-500">
+      <div class="text-color-secondary text-sm">Urgentes</div>
+      <div class="text-3xl font-bold text-orange-500">{{ conteo().urgentes }}</div>
+      <small class="text-color-secondary">por debajo del punto de reposición</small>
+    </div>
+  </div>
+  <div class="col-6 lg:col-3">
+    <div class="surface-card border-round-lg shadow-1 p-3 h-full border-left-3 border-primary">
+      <div class="text-color-secondary text-sm">Compra sugerida</div>
+      <div class="text-3xl font-bold">{{ c.total | currency: 'ARS' : 'symbol' : '1.0-0' }}</div>
+      <small class="text-color-secondary">{{ c.totalCriticos | currency: 'ARS' : 'symbol' : '1.0-0' }} en críticos</small>
+    </div>
+  </div>
+  <div class="col-6 lg:col-3">
+    <div class="surface-card border-round-lg shadow-1 p-3 h-full border-left-3 border-bluegray-400">
+      <div class="text-color-secondary text-sm">Órdenes a proveedores</div>
+      <div class="text-3xl font-bold">{{ c.marcas.length }}</div>
+      <small class="text-color-secondary">una por marca · {{ c.lineas.length }} artículos</small>
+    </div>
+  </div>
+</div>
 
-<p-card>
-  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 mb-3">
-    <div class="text-color-secondary text-sm">
-      Entrega del proveedor: {{ r.parametros.leadSemanas }} sem. · Cada compra cubre
-      {{ r.parametros.cicloSemanas }} sem. · Nivel de servicio {{ r.parametros.nivelServicio * 100 }} %
-      <div class="mt-1">
-        <strong class="text-red-500">{{ cantidadCriticos() }}</strong> artículos críticos
+<!-- Compra por marca + presupuesto + IA -->
+<p-card styleClass="mb-3">
+  <ng-template #title>Compra sugerida por marca</ng-template>
+  <ng-template #subtitle>
+    Montos a precio de lista sin IVA. Los artículos se ordenan por prioridad: críticos, clase A y menor cobertura.
+  </ng-template>
+
+  <div class="flex flex-column lg:flex-row gap-3 lg:align-items-end mb-3">
+    <div class="flex flex-column gap-1">
+      <label for="presupuesto" class="text-sm font-medium">Presupuesto disponible</label>
+      <div class="flex gap-2">
+        <p-inputnumber inputId="presupuesto" [(ngModel)]="presupuestoInput" mode="currency" currency="ARS"
+          locale="es-AR" [maxFractionDigits]="0" [min]="0" placeholder="Sin tope" (keydown.enter)="aplicarPresupuesto()" />
+        <p-button label="Ajustar" icon="pi pi-sliders-h" [loading]="loading()" (onClick)="aplicarPresupuesto()" />
+        @if (presupuesto() !== null) {
+        <p-button icon="pi pi-times" severity="secondary" [text]="true" pTooltip="Quitar presupuesto"
+          (onClick)="quitarPresupuesto()" />
+        }
       </div>
     </div>
-    <div class="flex gap-2">
+
+    <div class="flex-1">
+      @if (c.presupuesto !== null) {
+      <div class="flex justify-content-between text-sm mb-1">
+        <span>Entran <b>{{ c.enPresupuesto | currency: 'ARS' : 'symbol' : '1.0-0' }}</b> de
+          {{ c.total | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+        <span class="text-color-secondary">se posterga {{ c.postergado | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+      </div>
+      <p-progressbar [value]="coberturaPresupuesto()" [showValue]="false" styleClass="h-1rem" />
+      <div class="mt-2">
+        @if (c.criticosPostergados > 0) {
+        <p-tag severity="danger" icon="pi pi-exclamation-triangle"
+          [value]="c.criticosPostergados === 1 ? '1 crítico queda afuera del presupuesto' : c.criticosPostergados + ' críticos quedan afuera del presupuesto'" />
+        } @else {
+        <p-tag severity="success" icon="pi pi-check" value="El presupuesto cubre todos los críticos" />
+        }
+      </div>
+      } @else {
+      <span class="text-sm text-color-secondary">
+        Sin tope: la compra completa suma <b>{{ c.total | currency: 'ARS' : 'symbol' : '1.0-0' }}</b>.
+        Cargá un presupuesto para ver qué entra y qué se posterga.
+      </span>
+      }
+    </div>
+  </div>
+
+  @if (puedeAnalizar()) {
+  <div class="surface-ground border-round-lg p-3 mb-3">
+    <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-2">
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-sparkles text-primary text-xl"></i>
+        <div>
+          <div class="font-semibold">Análisis de la compra</div>
+          <small class="text-color-secondary">
+            Interpreta estos números (no los recalcula): qué orden emitir ya, cuál puede esperar y qué riesgo deja el presupuesto.
+          </small>
+        </div>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <p-button [label]="analisis() ? 'Volver a analizar' : 'Analizar compra'" icon="pi pi-sparkles"
+          [loading]="analizando()" (onClick)="analizar()" />
+        <p-button label="Descargar informe" icon="pi pi-file-pdf" severity="secondary" [outlined]="true"
+          [loading]="descargando()" (onClick)="descargarInforme()"
+          pTooltip="PDF con el gráfico por proveedor, el análisis y los artículos críticos" />
+      </div>
+    </div>
+
+    @if (analisis(); as a) {
+    @if (analisisDesactualizado()) {
+    <p class="text-sm m-0 mt-3 text-orange-600">
+      <i class="pi pi-info-circle mr-1"></i>El análisis se hizo con otro presupuesto: volvé a analizar para actualizarlo.
+    </p>
+    } @else {
+    <div class="mt-3">
+      <p-tag [value]="a.origen === 'ia' ? 'Generado con IA' : 'Análisis estadístico (sin IA)'"
+        [severity]="a.origen === 'ia' ? 'info' : 'secondary'" [pTooltip]="a.modelo ?? ''" />
+      <p class="m-0 mt-2 line-height-3">{{ a.resumen }}</p>
+    </div>
+    }
+    }
+  </div>
+  }
+
+  <div class="grid">
+    @for (m of c.marcas; track m.marca) {
+    @let rec = recomendacionDe(m.marca);
+    <div class="col-12 md:col-6 xl:col-3">
+      <div class="surface-card border-round-lg p-3 h-full cursor-pointer border-1 transition-colors transition-duration-150"
+        [class.border-primary]="marcaFiltro() === m.marca" [class.surface-border]="marcaFiltro() !== m.marca"
+        [class.border-2]="marcaFiltro() === m.marca" (click)="toggleMarca(m.marca)"
+        pTooltip="Ver sus artículos en la tabla" tooltipPosition="top">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="font-bold text-lg">{{ m.marca }}</span>
+          @if (rec) {
+          <p-tag [value]="etiquetaPrioridad(rec.prioridad)" [severity]="severidadPrioridad(rec.prioridad)" />
+          }
+        </div>
+        <div class="text-2xl font-bold">{{ m.monto | currency: 'ARS' : 'symbol' : '1.0-0' }}</div>
+        <div class="text-sm text-color-secondary mb-2">
+          {{ m.articulos }} artículos · {{ m.unidades | number }} u.
+          @if (m.criticos) { · <span class="text-red-500 font-semibold">{{ m.criticos }} críticos</span> }
+        </div>
+        @if (c.presupuesto !== null) {
+        <p-progressbar [value]="porcentaje(m)" [showValue]="false" styleClass="mb-1" [style]="{ height: '6px' }" />
+        <small class="text-color-secondary">
+          Entra {{ m.montoEnPresupuesto | currency: 'ARS' : 'symbol' : '1.0-0' }}
+          @if (m.articulosPostergados) { · {{ m.articulosPostergados }} postergados }
+        </small>
+        }
+        @if (rec) {
+        <p class="text-sm m-0 mt-2 line-height-3"><i class="pi pi-sparkles text-primary mr-1"></i>{{ rec.recomendacion }}</p>
+        }
+      </div>
+    </div>
+    }
+  </div>
+</p-card>
+
+<!-- Prioridades por artículo (del análisis) -->
+@if (analisis(); as a) {
+@if (!analisisDesactualizado() && a.prioridades.length) {
+<p-card header="Artículos más urgentes" styleClass="mb-3">
+  <p-table [value]="a.prioridades" styleClass="p-datatable-sm">
+    <ng-template #body let-p>
+      <tr>
+        <td style="width: 7rem"><p-tag [value]="p.prioridad" [severity]="severidadPrioridad(p.prioridad)" /></td>
+        <td>
+          <div class="font-semibold">{{ p.nombre }}</div>
+          <div class="text-color-secondary text-sm">{{ p.motivo }}</div>
+        </td>
+        <td class="text-sm">{{ p.sugerencia }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>
+}
+}
+
+<!-- Detalle por artículo -->
+<p-card>
+  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 mb-3">
+    <div class="flex align-items-center gap-2">
+      <span class="font-semibold text-lg">Detalle por artículo</span>
+      @if (marcaFiltro(); as mf) {
+      <p-tag [value]="mf" icon="pi pi-filter" />
+      <p-button icon="pi pi-times" size="small" severity="secondary" [text]="true" [rounded]="true"
+        pTooltip="Ver todas las marcas" (onClick)="marcaFiltro.set(null)" />
+      }
+    </div>
+    <div class="flex gap-2 flex-wrap">
       @for (o of opcionesFiltro; track o.value) {
       <p-button [label]="o.label" size="small" [outlined]="filtro() !== o.value" (onClick)="filtro.set(o.value)" />
       }
@@ -63,15 +212,16 @@
     <ng-template #header>
       <tr>
         <th pSortableColumn="nombre">
-        Producto
-        <p-columnFilter field="nombre" type="text" display="menu" />
-      </th>
+          Producto
+          <p-columnFilter field="nombre" type="text" display="menu" />
+        </th>
         <th class="text-center">Estado</th>
-        <th class="text-center">Demanda</th>
+        <th class="text-center" pTooltip="Clase ABC: A = artículos que suman el 80 % de las ventas">Demanda</th>
         <th class="text-right">Stock</th>
         <th class="text-right">Venta semanal (pronóstico)</th>
         <th class="text-right">Cobertura (sem.)</th>
         <th class="text-right">Comprar</th>
+        <th class="text-right">Monto</th>
       </tr>
     </ng-template>
     <ng-template #body let-i>
@@ -86,11 +236,14 @@
         <td class="text-right">{{ i.demandaSemanal | number: '1.0-1' }}</td>
         <td class="text-right">{{ i.coberturaSemanas === null ? '—' : (i.coberturaSemanas | number: '1.0-1') }}</td>
         <td class="text-right font-bold">{{ i.cantidadSugerida > 0 ? i.cantidadSugerida : '—' }}</td>
+        <td class="text-right text-color-secondary">
+          {{ i.cantidadSugerida > 0 ? (i.cantidadSugerida * i.precio | currency: 'ARS' : 'symbol' : '1.0-0') : '—' }}
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="7" class="text-center p-4">No hay artículos para este filtro.</td>
+        <td colspan="8" class="text-center p-4">No hay artículos para este filtro.</td>
       </tr>
     </ng-template>
   </p-table>

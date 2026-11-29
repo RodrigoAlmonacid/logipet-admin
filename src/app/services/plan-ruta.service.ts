@@ -4,22 +4,6 @@ import { environment } from './../../environments/environment';
 import type { FeatureCollection } from 'geojson';
 import { Deposito } from './deposito-catalogo.service';
 
-// ============================================================
-// PlanRutaService (Angular) — HttpClient wrapper para /plan-rutas.
-//
-//   list()                      GET  /plan-rutas
-//   get(id)                     GET  /plan-rutas/:id
-//   create(dto)                 POST /plan-rutas
-//   updateEstado(id, estado)    PATCH /plan-rutas/:id/estado
-//   optimize(id)                POST /plan-rutas/:id/optimize
-//   fechasDisponibles()         GET  /plan-rutas/fechas-disponibles   ["2026-11-23", ...]
-//   cola()                      GET  /plan-rutas/cola                 lo que entraría a la próxima ruta
-//   repartidores(planId)        GET  /plan-rutas/:id/repartidores     choferes/ayudantes
-//   despachar(planId, dto)      POST /plan-rutas/:id/despachar
-//   misEnvios()                 GET  /plan-rutas/mis-envios           hoja de ruta del chofer/ayudante
-//   miReparto()                 GET  /plan-rutas/mi-reparto           reparto de hoy de MIS pedidos (vendedor)
-// ============================================================
-
 export interface ComercioRuta {
   id: number;
   nombre: string;

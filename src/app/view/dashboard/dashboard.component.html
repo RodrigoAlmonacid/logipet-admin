@@ -70,28 +70,33 @@
   }
 
   <div class="mt-4">
-    <p-card header="Alertas de stock">
+    <p-card [header]="'Stock crítico (' + r.alertasStock.length + ')'">
+      <p class="text-sm text-color-secondary mt-0">
+        Artículos que se agotan antes de que llegue una compra, según el pronóstico de demanda del asistente de reabastecimiento.
+      </p>
       <p-table [value]="r.alertasStock" [rows]="5" [paginator]="true" styleClass="p-datatable-sm">
         <ng-template #header>
           <tr>
             <th>Producto</th>
-            <th class="text-right">Ventas por semana (promedio)</th>
-            <th class="text-right">Stock ideal (2 semanas)</th>
+            <th class="text-right">Demanda semanal (pronóstico)</th>
+            <th class="text-right">Punto de reposición</th>
+            <th class="text-right">Sugerido comprar</th>
             <th class="text-right">Stock actual</th>
           </tr>
         </ng-template>
         <ng-template #body let-prod>
           <tr>
             <td>{{ prod.nombre }} ({{ prod.presentacion }})</td>
-            <td class="text-right">{{ prod.ventasPromedioSemanal }} u.</td>
-            <td class="text-right text-color-secondary">{{ prod.stockIdeal }} u.</td>
+            <td class="text-right">{{ prod.demandaSemanal | number: '1.0-1' }} u.</td>
+            <td class="text-right text-color-secondary">{{ prod.puntoReposicion }} u.</td>
+            <td class="text-right">{{ prod.cantidadSugerida }} u.</td>
             <td class="text-right font-bold text-red-500">{{ prod.stock }} u.</td>
           </tr>
         </ng-template>
         <ng-template #emptymessage>
           <tr>
-            <td colspan="4" class="text-center p-4">
-              El stock está saludable según las ventas de las últimas 4 semanas.
+            <td colspan="5" class="text-center p-4">
+              No hay artículos en estado crítico según el pronóstico de demanda.
             </td>
           </tr>
         </ng-template>

@@ -18,13 +18,11 @@ import { ColaRuteo, PlanRuta, PlanRutaService } from '../../services/plan-ruta.s
 import { permissionsFor } from '../../helpers/permission-for';
 import { ESTADO_PLAN, etiquetaFecha, fechaLocalIso, formatDate, formatKg, formatTime, mensajeError, pad2 } from '../../helpers/plan-ruta-ui';
 
-// ============================================================
 // Lista de planes de ruta — flujo guiado:
 //   1. Se ve la cola (qué hay para rutear) y los planes existentes.
 //   2. "Nuevo plan": fecha entre los próximos días hábiles, camiones disponibles con
 //      capacidad vs. peso de la cola, y hora límite (solo hora).
 //   3. Al crear, se abre el detalle del plan, donde está el paso siguiente (Optimizar).
-// ============================================================
 
 @Component({
   selector: 'app-plan-ruta-list',
