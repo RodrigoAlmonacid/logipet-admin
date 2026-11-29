@@ -6,11 +6,9 @@ import { ItemMiReparto, PlanRutaService } from '../../services/plan-ruta.service
 import { formatTime } from '../../helpers/plan-ruta-ui';
 import { DatePipe } from '@angular/common';
 
-// ============================================================
 // "Tus pedidos en reparto hoy" — para el vendedor.
 // Solo aparece si hay algo para mostrar: pedidos PROPIOS que salieron a reparto (o que hoy
 // no se pudieron entregar). Sin mapa ni importes: a quién se visita, cuándo y cómo viene.
-// ============================================================
 
 const ETIQUETA: Record<string, { label: string; severity: 'info' | 'success' | 'warn' | 'secondary' }> = {
   en_ruta: { label: 'En camino', severity: 'info' },

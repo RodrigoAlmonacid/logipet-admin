@@ -4,10 +4,8 @@ import {
 import type { FeatureCollection } from 'geojson';
 import * as L from 'leaflet';
 
-// ============================================================
 // Mapa de una hoja de ruta: depósito + paradas numeradas + el recorrido por las calles.
 // Es la misma "foto" que se ve al optimizar el plan, pero reutilizable (vista del chofer, etc.).
-// ============================================================
 
 export interface ParadaMapa {
   orden: number;

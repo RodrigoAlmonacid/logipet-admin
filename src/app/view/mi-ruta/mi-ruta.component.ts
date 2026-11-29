@@ -14,11 +14,9 @@ import { MotivoBaja } from '../../services/pedido.service';
 import { formatKg, formatTime, mensajeError } from '../../helpers/plan-ruta-ui';
 import { ParadaMapa, RutaMapaComponent } from './../../shared/components/ruta-mapa/ruta-mapa.component';
 
-// ============================================================
 // Mi ruta — vista MÓVIL de chofer y ayudante.
 // Paradas en orden, con teléfono y dirección (abre Google Maps), "Entregado" de un toque
 // y "No se pudo entregar" con motivo. Cliente ausente => vuelve a la cola de ruteo.
-// ============================================================
 
 @Component({
   selector: 'app-mi-ruta',

@@ -23,7 +23,7 @@
       <td>
         <div class="flex flex-wrap gap-1">
           @for (p of rol.permisos; track p.id) {
-            <p-tag [value]="p.codigo" severity="info" />
+            <p-tag [value]="etiquetaPermiso(p.codigo)" severity="info" [title]="p.codigo" />
           } @empty {
             <span class="text-color-secondary text-sm">Sin permisos</span>
           }
@@ -63,10 +63,10 @@
         inputId="permisoIds"
         formControlName="permisoIds"
         [options]="permisosDisponibles()"
-        optionLabel="codigo"
+        optionLabel="etiqueta"
         optionValue="id"
         [filter]="true"
-        filterBy="codigo"
+        filterBy="etiqueta,codigo"
         placeholder="Sin permisos"
         styleClass="w-full"
         [appendTo]="'body'"

@@ -15,8 +15,9 @@ export interface AlertaStock {
   nombre: string;
   presentacion: string;
   stock: number;
-  ventasPromedioSemanal: number;
-  stockIdeal: number;
+  demandaSemanal: number;
+  puntoReposicion: number;
+  cantidadSugerida: number;
 }
 
 export interface ResumenDashboard {

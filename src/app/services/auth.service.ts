@@ -145,23 +145,4 @@ export class AuthService {
     }
   }
 
-  //  permisos(): string[] {
-  //  const token = this.getToken();
-  //  if (!token) return [];
-  //
-  //  try {
-  //    return jwtDecode<JwtPayload>(token).permisos;
-  //  } catch {
-  //    return [];
-  //  }
-  //}
-  //
-  //  hasPermission(permiso: string): boolean {
-  //    return this.permisos().includes(permiso);
-  //  }
-  //
-  //  hasAnyPermission(permisos: string[]): boolean {
-  //    const mios = this.permisos();
-  //    return permisos.some((p) => mios.includes(p));
-  //  }
 }

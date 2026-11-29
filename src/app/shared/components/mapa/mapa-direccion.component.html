@@ -18,7 +18,7 @@
   </div>
 
   @if (resultados().length > 0) {
-    <ul class="flex flex-column gap-1 mb-3" style="max-height: 150px; overflow-y: auto;">
+    <ul class="list-none p-0 m-0 flex flex-column gap-1 mb-3" style="max-height: 150px; overflow-y: auto;">
       @for (r of resultados(); track r.display_name) {
         <li>
           <button

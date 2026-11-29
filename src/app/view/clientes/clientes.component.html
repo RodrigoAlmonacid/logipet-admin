@@ -83,7 +83,7 @@
       @if (permisoCliente.hasRowActions() || permisoComercio.canView()) {
       <td class="text-right">
         @if (permisoComercio.canView()) {
-        <p-button icon="pi pi-map-marker" severity="secondary" [text]="true" [rounded]="true" pTooltip="Comercios"
+        <p-button icon="pi pi-shop" severity="secondary" [text]="true" [rounded]="true" pTooltip="Comercios"
           (onClick)="verComercios(cli)" />
         }
 

@@ -33,11 +33,12 @@ export class SidebarNavComponent {
     { label: 'Marcas', icon: 'pi pi-tags', route: '/marcas', permiso: [PERMISOS.MARCA_VIEW] },
     { label: 'Artículos', icon: 'pi pi-box', route: '/articulos', permiso: [PERMISOS.ARTICULO_VIEW] },
     { label: 'Pedidos', icon: 'pi pi-shopping-bag', route: '/pedidos', permiso: PEDIDOS_ACCESO },
-    { label: 'Depósito', icon: 'pi pi-box', route: '/deposito', permiso: [PERMISOS.PEDIDO_PREPARE] },
+    { label: 'Depósito', icon: 'pi pi-warehouse', route: '/deposito', permiso: [PERMISOS.PEDIDO_PREPARE] },
     { label: 'Planes de Ruta', icon: 'pi pi-map', route: '/plan-rutas', permiso: [PERMISOS.PLANRUTA_VIEW] },
     { label: 'Mi ruta', icon: 'pi pi-map-marker', route: '/mi-ruta', permiso: [PERMISOS.ENVIO_VIEW_OWN] },
     { label: 'Camiones', icon: 'pi pi-truck', route: '/camiones', permiso: [PERMISOS.CAMION_VIEW] },
     { label: 'Reabastecimiento', icon: 'pi pi-sync', route: '/reabastecimiento', permiso: [PERMISOS.STOCK_VIEW] },
+    { label: 'Proyecciones', icon: 'pi pi-chart-line', route: '/proyecciones', permiso: [PERMISOS.PROYECCION_VIEW] },
   ];
 
   protected readonly menuVisible = computed(() =>

@@ -35,7 +35,6 @@ export type UpdateEmpleado = Partial<CreateEmpleado> & {
 export interface CreateEmpleadoResponse {
   message: string;
   empleado: Empleado;
-  tempPassword: string;
 }
 
 @Injectable({ providedIn: 'root' })

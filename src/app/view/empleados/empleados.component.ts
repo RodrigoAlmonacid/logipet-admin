@@ -133,13 +133,12 @@ export class EmpleadosComponent implements OnInit {
         });
     } else {
       this.empleadoService.create({ nombre, apellido, email, legajo, cuil }).subscribe({
-        next: (res) => {
+        next: () => {
           this.afterSave();
-          // Temporal, hasta que esté el envío por mail
           this.messages.add({
             severity: 'success',
             summary: 'Empleado creado',
-            sticky: true,
+            detail: `Le enviamos a ${email} un mail con su contraseña temporal.`,
           });
         },
         error: (err) => {

@@ -8,12 +8,10 @@ import { SelectModule } from 'primeng/select';
 import { AuthService } from '../../services/auth.service';
 import { DashboardService, DesgloseVentas, MetricaVentas, VentasSemanales } from '../../services/dashboard.service';
 
-// ============================================================
 // Ventas por semana (línea de tiempo).
 //   Eje X: semanas (lunes a domingo, según la fecha de ENTREGA).
 //   Eje Y: UNA métrica a la vez (ventas $ / pedidos / unidades) — nunca dos escalas juntas.
 //   Series: sin desglose, o por marca / perros-gatos / vendedor (lo que el rol permite).
-// ============================================================
 
 const ETIQUETA_METRICA: Record<MetricaVentas, string> = {
   importe: 'Ventas ($ con IVA)',

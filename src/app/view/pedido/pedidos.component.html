@@ -24,21 +24,18 @@
         # <p-sortIcon field="id" />
       </th>
 
-      <!-- Ordena y filtra por el nombre del comercio -->
       <th pSortableColumn="comercio.nombre">
         Cliente <p-sortIcon field="comercio.nombre" />
         <p-columnFilter type="text" field="comercio.nombre" display="menu" class="ml-auto"
           placeholder="Buscar cliente..." />
       </th>
 
-      <!-- Ordena y filtra por el nombre del vendedor -->
       <th pSortableColumn="empleado.nombre">
         Vendedor <p-sortIcon field="empleado.nombre" />
         <p-columnFilter type="text" field="empleado.nombre" display="menu" class="ml-auto"
           placeholder="Buscar vendedor..." />
       </th>
 
-      <!-- El estado es computado por una función, dejamos solo la etiqueta -->
       <th>Estado</th>
 
       <th pSortableColumn="importe">

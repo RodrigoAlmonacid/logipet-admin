@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
@@ -12,7 +12,7 @@ import { VentasSemanalesComponent } from './ventas-semanales.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, ChartModule, CardModule, TableModule, ToastModule, RepartoHoyComponent, VentasSemanalesComponent],
+  imports: [CurrencyPipe, DecimalPipe, ChartModule, CardModule, TableModule, ToastModule, RepartoHoyComponent, VentasSemanalesComponent],
   providers: [MessageService],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +24,6 @@ export class DashboardComponent implements OnInit {
   protected readonly resumen = signal<ResumenDashboard | null>(null);
   protected readonly loading = signal(false);
 
-  // Paleta de colores de LogiPet.
   private readonly paleta = [
     '#10B981', // Verde
     '#0EA5E9', // Celeste

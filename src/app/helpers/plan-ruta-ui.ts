@@ -56,8 +56,11 @@ export function formatDuration(seconds: number): string {
 export function formatDistance(meters: number): string {
   return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${meters} m`;
 }
+/** "18:00" en hora de Argentina, formato 24 h (los templates agregan " hs"). */
 export const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleTimeString('es-AR', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires',
+  });
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 

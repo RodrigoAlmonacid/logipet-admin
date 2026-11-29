@@ -2,15 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from './../../environments/environment';
 
-// ============================================================
 // DepositoCatalogoService — wrapper para /depositos.
-//
 // NO confundir con el DepositoService existente en
 // src/app/services/deposito.service.ts — ese es para el flujo
 // de preparación de pedidos en el depósito (scan, verificar, etc.)
 // Este es un wrapper delgado para listar depósitos del catálogo
 // que alimenta el dropdown del formulario de crear PlanRuta.
-// ============================================================
 
 export interface Deposito {
   id: number;

@@ -12,6 +12,7 @@ import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { Permiso, PermisoService } from '../../services/permiso.service';
 import { Rol, RolService } from '../../services/rol.service';
+import { etiquetaPermiso } from '../../helpers/permiso-etiquetas';
 
 @Component({
   selector: 'app-roles',
@@ -31,7 +32,8 @@ export class RolesComponent implements OnInit {
   private readonly confirmation = inject(ConfirmationService);
 
   protected readonly roles = signal<Rol[]>([]);
-  protected readonly permisosDisponibles = signal<Permiso[]>([]);
+  protected readonly permisosDisponibles = signal<(Permiso & { etiqueta: string })[]>([]);
+  protected readonly etiquetaPermiso = etiquetaPermiso;
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   protected readonly dialogVisible = signal(false);
@@ -46,7 +48,12 @@ export class RolesComponent implements OnInit {
   ngOnInit(): void {
     this.load();
     this.permisoService.list().subscribe({
-      next: (permisos) => this.permisosDisponibles.set(permisos),
+      next: (permisos) =>
+        this.permisosDisponibles.set(
+          permisos
+            .map((p) => ({ ...p, etiqueta: etiquetaPermiso(p.codigo) }))
+            .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es')),
+        ),
       error: (err) => this.showError(err),
     });
   }
